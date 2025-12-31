@@ -24,4 +24,6 @@ services:
       - .:/app
     environment:
       - WAHA_API_KEY=xyz123supersecret
-
+      - LLM_API_KEY=${LLM_API_KEY}
+      - LLM_BASE_URL=${LLM_BASE_URL}
+      - LLM_MODEL=${LLM_MODEL}

@@ -4,3 +4,7 @@ pydantic
 requests
 openai
 python-dotenv
+langchain
+langgraph
+langchain-openai
+pydantic-settings

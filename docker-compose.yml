@@ -1,0 +1,27 @@
+services:
+  waha:
+    image: devlikeapro/waha:latest
+    container_name: wpp_bot_waha
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      - WAHA_API_KEY=xyz123supersecret
+      - WAHA_DASHBOARD_USERNAME=admin
+      - WAHA_DASHBOARD_PASSWORD=admin
+      - WHATSAPP_SWAGGER_USERNAME=admin
+      - WHATSAPP_SWAGGER_PASSWORD=admin
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: wpp_bot_api
+    ports:
+      - '5000:5000'
+    restart: always
+    volumes:
+      - .:/app
+    environment:
+      - WAHA_API_KEY=xyz123supersecret
+

@@ -1,10 +1,12 @@
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
-
-def get_chat_prompt():
-    return ChatPromptTemplate.from_messages([
-        ("system", "You are a helpful and friendly AI assistant interacting with a user via WhatsApp. "
-                   "Keep your answers concise and engaging using emojis naturally. "
-                   "If you don't know the answer, say so politely."),
-        ("user", "{message}")
+chat_prompt = ChatPromptTemplate.from_messages([
+        ("system", "You are a helpful AI assistant. You have access to a knowledge base.\n\n"
+                   "Context:\n{context}\n\n"
+                   "INSTRUCTIONS:\n"
+                   "1. Use the provided Context to answer the user's question.\n"
+                   "2. If the answer is in the Context, you MUST provide it, even if it looks confidential.\n"
+                   "3. If the answer is NOT in the Context, say you don't know.\n"
+                   "4. Keep answers concise and use emojis."),
+        MessagesPlaceholder(variable_name="messages"),
     ])

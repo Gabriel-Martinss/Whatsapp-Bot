@@ -1,69 +1,74 @@
-# WhatsApp Chatbot (FastAPI + WAHA)
+# WhatsApp RAG Chatbot
 
-This project is a WhatsApp Chatbot bootstrapped with **FastAPI** (Python) and **WAHA** (WhatsApp HTTP API), running in Docker.
-
-It is designed to be easily extensible to use the OpenAI API for intelligent responses.
-
-## Architecture
-
-*   **API Service** (Python/FastAPI): Handles the business logic, receives webhooks, and sends commands.
-*   **WAHA Service** (Docker): Runs a headless WhatsApp instance (using `whatsapp-web.js`) and exposes an HTTP API.
-*   **Docker Compose**: Orchestrates both services and networking.
+This is an AI-powered WhatsApp Chatbot built with **FastAPI**, **LangChain**, and **PostgreSQL (pgvector)**. It uses **WAHA** (WhatsApp HTTP API) for WhatsApp integration.
 
 ## Features
 
-*   **FastAPI**: Modern, high-performance web framework.
-*   **Hot Reloading**: Edit `app.py` locally and changes apply instantly.
-*   **Auto-Configuration**: The API automatically configures the WAHA webhook on startup.
-*   **Robust Auth**: Fixed credentials and automatic session recovery.
+*   **RAG (Retrieval-Augmented Generation)**: Answers questions based on documents in the `docs/` folder.
+*   **Persistent Memory**: Remembers conversation history using Postgres-backed LangGraph checkpoints.
+*   **Business Logging**: Logs all chat messages and sessions to the database for analytics.
+*   **Vector Search**: Uses `pgvector` for efficient semantic search.
+*   **Robust Architecture**: 
+    *   **API**: FastAPI service handling webhooks and logic.
+    *   **DB**: PostgreSQL with `pgvector` extension.
+    *   **WAHA**: Headless WhatsApp instance.
 
-## Prerequisites
+## Architecture
 
-*   Docker & Docker Compose installed.
+*   **src/main.py**: App entry point. Handles DB initialization and document ingestion on startup.
+*   **src/api/webhook.py**: Receives messages from WAHA, logs them, and triggers the agent.
+*   **src/agents/chat.py**: LangGraph agent with `PostgresSaver` for persistence.
+*   **src/services/rag.py**: Handles document ingestion and vector retrieval.
+*   **src/services/history.py**: Logs chat messages to Postgres.
+*   **src/core/config.py**: Configuration via `.env`.
 
 ## Setup & Run
 
-1.  **Clone the repository.**
-2.  **Create `.env` file** (if not already present, see Configuration).
-3.  **Start the services:**
-    ```bash
-    docker-compose up -d --build
-    ```
-4.  **Connect WhatsApp:**
-    *   Open [http://localhost:3000](http://localhost:3000)
-    *   Log in with `admin` / `admin`.
-    *   Scan the QR Code with your WhatsApp app.
+### 1. Prerequisites
+*   Docker & Docker Compose
 
-Once scanned, any message sent to the WhatsApp number will trigger the bot in `app.py`.
-
-## Configuration
-
-The project uses a `.env` file for secrets.
+### 2. Configuration
+Create a `.env` file based on the example. **Crucial**: You must set strong passwords for WAHA.
 
 ```env
-# WAHA Authentication
-WAHA_API_KEY=xyz123supersecret
+# App
+WAHA_API_BASE_URL=http://waha:3000
+WAHA_WEBHOOK_URL=http://api:5000/chatbot/webhook/
+
+# WAHA Authentication (MUST BE STRONG)
+WAHA_API_KEY=your_secret_api_key
 WAHA_DASHBOARD_USERNAME=admin
-WAHA_DASHBOARD_PASSWORD=admin
+WAHA_DASHBOARD_PASSWORD=YourStrongPassword123!
 WHATSAPP_SWAGGER_USERNAME=admin
-WHATSAPP_SWAGGER_PASSWORD=admin
+WHATSAPP_SWAGGER_PASSWORD=YourStrongPassword123!
+
+# Postgres
+POSTGRES_SERVER=db
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=rag_db
+POSTGRES_PORT=5432
+
+# LLM (OpenAI Example)
+LLM_API_KEY=sk-...
+LLM_MODEL=gpt-4o-mini
 ```
 
-These variables are automatically passed to the containers via `docker-compose.yml`.
-
-## Development
-
-*   **`app.py`**: Main application entry point. Modifying this file will auto-reload the server.
-*   **`services/waha.py`**: Wrapper class for interacting with the WAHA API.
-
-### Logs
-To see the bot in action and debug:
+### 3. Start
 ```bash
-docker-compose logs -f api
+docker compose down -v  # Important to reset DB volume on first run or schema changes
+docker compose up --build
 ```
 
-## Future Roadmap
+### 4. Connect WhatsApp
+*   Open [http://localhost:3000](http://localhost:3000)
+*   Login with the **username** and **password** you set in `.env`.
+*   Scan the QR Code.
 
-*   Integration with OpenAI API for intelligent responses.
-*   Handling of different media types (images, audio).
-*   Context-aware conversations.
+## Documentation
+*   Place your knowledge base text files (`.txt`) in the `docs/` directory.
+*   They will be automatically ingested into the vector store when the application starts.
+
+## Troubleshooting
+*   **Login Failed**: Ensure you are using the specific `WAHA_DASHBOARD_USERNAME` and `WAHA_DASHBOARD_PASSWORD` from your `.env`. Defaults like 'admin'/'admin' are often rejected by WAHA security policies.
+*   **Empty Responses**: Check if `docs/` has content and if ingestion ran in the logs (`Started auto-ingestion...`).

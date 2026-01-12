@@ -1,0 +1,4 @@
+This is a confidential document for the RAG system test.
+Project Code Name: RedFox.
+The secret launch code is 998877.
+Deployments are scheduled for Fridays.

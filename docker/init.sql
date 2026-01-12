@@ -10,8 +10,8 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 CREATE TABLE IF NOT EXISTS langchain_pg_collection (
     name VARCHAR,
     cmetadata JSONB,
-    uuid UUID NOT NULL DEFAULT uuid_generate_v4(),
-    PRIMARY KEY (uuid)
+    id UUID NOT NULL DEFAULT uuid_generate_v4(),
+    PRIMARY KEY (id)
 );
 
 -- Embeddings Table
@@ -21,9 +21,9 @@ CREATE TABLE IF NOT EXISTS langchain_pg_embedding (
     document VARCHAR,
     cmetadata JSONB,
     custom_id VARCHAR,
-    uuid UUID NOT NULL DEFAULT uuid_generate_v4(),
-    PRIMARY KEY (uuid),
-    FOREIGN KEY(collection_id) REFERENCES langchain_pg_collection (uuid) ON DELETE CASCADE
+    id UUID NOT NULL DEFAULT uuid_generate_v4(),
+    PRIMARY KEY (id),
+    FOREIGN KEY(collection_id) REFERENCES langchain_pg_collection (id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS ix_cmetadata_gin ON langchain_pg_embedding USING gin (cmetadata);
 

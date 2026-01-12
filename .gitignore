@@ -16,3 +16,8 @@ Thumbs.db
 
 # Logs
 *.log
+
+# ChromaDB
+chroma_db
+
+checkpoints*

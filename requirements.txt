@@ -8,3 +8,8 @@ langchain
 langgraph
 langchain-openai
 pydantic-settings
+langchain-community
+langchain-huggingface
+langgraph-checkpoint-sqlite
+langchain-postgres
+psycopg[binary]

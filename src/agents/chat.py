@@ -51,7 +51,7 @@ def build_agent():
     
     # We use a connection pool for better performance and thread safety
     pool = ConnectionPool(
-        conninfo=settings.POSTGRES_CONNECTION_STRING,
+        conninfo=settings.POSTGRES_DSN,
         max_size=20,
         kwargs={"autocommit": True}
     )

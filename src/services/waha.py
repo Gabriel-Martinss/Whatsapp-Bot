@@ -65,7 +65,7 @@ class Waha:
             
             if get_response.status_code == 200:
                 data = get_response.json()
-                current_webhooks = data.get('config', {}).get('webhooks', [])
+                current_webhooks = (data.get('config') or {}).get('webhooks', [])
                 if current_webhooks and current_webhooks[0].get('url') == webhook_url:
                     print(f'WAHA Session {session} already configured.')
                     return

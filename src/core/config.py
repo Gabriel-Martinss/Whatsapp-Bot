@@ -1,5 +1,8 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from dotenv import load_dotenv
+import os
 
+load_dotenv()
 
 class Settings(BaseSettings):
     # App
@@ -12,11 +15,26 @@ class Settings(BaseSettings):
     WAHA_WEBHOOK_URL: str = "http://api:5000/chatbot/webhook/"
     
     # LLM (Provider Agnostic)
-    # Uses OpenAI-compatible API protocol (Works with OpenAI, DeepSeek, Gemini, vLLM, etc)
     LLM_API_KEY: str | None = None
     LLM_BASE_URL: str | None = None
-    LLM_MODEL: str = "gpt-3.5-turbo" # Default, but can be overridden
+    LLM_MODEL: str = "gpt-3.5-turbo"
     LLM_TEMPERATURE: float = 0.7
+    
+    # RAG / Embeddings
+    EMBEDDING_PROVIDER: str = "openai" # openai | huggingface
+    EMBEDDING_MODEL: str = "text-embedding-3-small"
+    RAG_DOCS_DIR: str = "docs"
+
+    # Postgres Vector Store
+    POSTGRES_SERVER: str = os.getenv("POSTGRES_SERVER")
+    POSTGRES_USER: str = os.getenv("POSTGRES_USER")
+    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD")
+    POSTGRES_DB: str = os.getenv("POSTGRES_DB")
+    POSTGRES_PORT: str = os.getenv("POSTGRES_PORT")
+
+    @property
+    def POSTGRES_CONNECTION_STRING(self) -> str:
+        return f"postgresql+psycopg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
     
     model_config = SettingsConfigDict(
         env_file=".env",

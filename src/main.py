@@ -13,8 +13,16 @@ from src.api.debug import router as debug_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Initialize DB in background to not block main thread if DB is slow
-    threading.Thread(target=init_db, daemon=True).start()
+    # Run initialization and ingestion sequentially in background
+    def background_setup():
+        try:
+            init_db()
+            from src.services.rag import ingest_docs
+            ingest_docs()
+        except Exception as e:
+            print(f"Startup Error: {e}")
+
+    threading.Thread(target=background_setup, daemon=True).start()
     
     def start_waha_session():
         waha = Waha()

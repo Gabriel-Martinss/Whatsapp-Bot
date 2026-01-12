@@ -3,6 +3,8 @@ import time
 import threading
 
 from fastapi import APIRouter, Body
+from langchain_core.messages import HumanMessage
+
 from src.services.waha import Waha
 from src.agents.chat import chat_agent
 
@@ -17,13 +19,21 @@ def process_message(chat_id: str, message_text: str):
     waha.start_typing(chat_id)
     
     try:
-        # Invoke AI Agent
-        result = chat_agent.invoke({"message": message_text})
-        response_text = result['response']
+        # Use LangGraph with Memory
+        # We pass the new message as a HumanMessage
+        # We pass the 'thread_id' (chat_id) to isolate context
+        config = {"configurable": {"thread_id": chat_id}}
         
-        # Simulate thinking time (optional, can be removed if LLM is slow enough)
-        # time.sleep(random.uniform(1, 3)) 
-
+        result = chat_agent.invoke(
+            {"messages": [HumanMessage(content=message_text)]},
+            config=config
+        )
+        
+        # Result['messages'] contains the full history (or just the new ones depending on implementation)
+        # We want the LAST message which is the AI response
+        last_message = result['messages'][-1]
+        response_text = last_message.content
+        
         waha.send_message(chat_id, response_text)
         
     except Exception as e:

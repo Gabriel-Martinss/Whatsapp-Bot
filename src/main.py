@@ -6,11 +6,16 @@ from fastapi import FastAPI
 
 from src.core.config import settings
 from src.services.waha import Waha
+from src.core.database import init_db
 from src.api.webhook import router as webhook_router
+from src.api.debug import router as debug_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Initialize DB in background to not block main thread if DB is slow
+    threading.Thread(target=init_db, daemon=True).start()
+    
     def start_waha_session():
         waha = Waha()
         while True:
@@ -29,6 +34,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(webhook_router)
+app.include_router(debug_router)
 
 
 if __name__ == "__main__":

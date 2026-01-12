@@ -21,7 +21,7 @@ CREATE TABLE IF NOT EXISTS langchain_pg_embedding (
     document VARCHAR,
     cmetadata JSONB,
     custom_id VARCHAR,
-    id UUID NOT NULL DEFAULT uuid_generate_v4(),
+    id VARCHAR,
     PRIMARY KEY (id),
     FOREIGN KEY(collection_id) REFERENCES langchain_pg_collection (uuid) ON DELETE CASCADE
 );

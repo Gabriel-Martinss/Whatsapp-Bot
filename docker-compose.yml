@@ -7,9 +7,6 @@ services:
       - '3000:3000'
     env_file:
       - .env
-    environment:
-      - WAHA_API_KEY=${WAHA_API_KEY}
-      - WAHA_PRINT_QR=${WAHA_PRINT_QR}
 
   api:
     build:

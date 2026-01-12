@@ -10,6 +10,7 @@ langchain-openai
 pydantic-settings
 langchain-community
 langchain-huggingface
-langgraph-checkpoint-sqlite
+langgraph-checkpoint-postgres
+psycopg-pool
 langchain-postgres
 psycopg[binary]

@@ -1,11 +1,13 @@
 from typing import Annotated
 
 from langgraph.graph import StateGraph, END, MessagesState
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langchain_core.messages import BaseMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
-import sqlite3
+from langgraph.checkpoint.postgres import PostgresSaver
 
+from psycopg_pool import ConnectionPool
+
+from src.core.config import settings
 from src.services.llm import get_llm
 from src.services.rag import query_rag
 from src.prompts.chat import get_chat_prompt
@@ -47,9 +49,16 @@ def build_agent():
     workflow.set_entry_point("model")
     workflow.add_edge("model", END)
     
-    # Setup Checkpointer (SQLite)
-    conn = sqlite3.connect("checkpoints.sqlite", check_same_thread=False)
-    memory = SqliteSaver(conn)
+    # We use a connection pool for better performance and thread safety
+    pool = ConnectionPool(
+        conninfo=settings.POSTGRES_CONNECTION_STRING,
+        max_size=20,
+        kwargs={"autocommit": True}
+    )
+    
+    # Initialize checkpointer and ensure tables exist
+    memory = PostgresSaver(pool)
+    memory.setup()
     
     return workflow.compile(checkpointer=memory)
 

@@ -10,3 +10,6 @@ chat_prompt = ChatPromptTemplate.from_messages([
                    "4. Keep answers concise and use emojis."),
         MessagesPlaceholder(variable_name="messages"),
     ])
+
+def get_chat_prompt():
+    return chat_prompt

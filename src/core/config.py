@@ -26,11 +26,11 @@ class Settings(BaseSettings):
     RAG_DOCS_DIR: str = "docs"
 
     # Postgres Vector Store
-    POSTGRES_SERVER: str = os.getenv("POSTGRES_SERVER")
-    POSTGRES_USER: str = os.getenv("POSTGRES_USER")
-    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD")
-    POSTGRES_DB: str = os.getenv("POSTGRES_DB")
-    POSTGRES_PORT: str = os.getenv("POSTGRES_PORT")
+    POSTGRES_SERVER: str = os.getenv("POSTGRES_SERVER", "db")
+    POSTGRES_USER: str = os.getenv("POSTGRES_USER", "postgres")
+    POSTGRES_PASSWORD: str = os.getenv("POSTGRES_PASSWORD", "postgres")
+    POSTGRES_DB: str = os.getenv("POSTGRES_DB", "rag_db")
+    POSTGRES_PORT: int = int(os.getenv("POSTGRES_PORT", 5432))
 
     @property
     def POSTGRES_CONNECTION_STRING(self) -> str:

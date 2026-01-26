@@ -1,11 +1,11 @@
-import os
 import glob
+import os
 from typing import List
 
-from langchain_postgres import PGVector
-from langchain_core.documents import Document
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_community.document_loaders import TextLoader
+from langchain_core.documents import Document
+from langchain_postgres import PGVector
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from src.core.config import settings
 from src.services.embeddings import get_embeddings
@@ -36,13 +36,13 @@ def ingest_docs():
     # Load all .txt files
     documents: List[Document] = []
     files = glob.glob(os.path.join(docs_dir, "*.txt"))
-    
+
     if not files:
-         return {"status": "empty", "message": "No .txt files found in docs/."}
+        return {"status": "empty", "message": "No .txt files found in docs/."}
 
     for file_path in files:
         try:
-            loader = TextLoader(file_path, encoding='utf-8')
+            loader = TextLoader(file_path, encoding="utf-8")
             documents.extend(loader.load())
         except Exception as e:
             print(f"Error loading {file_path}: {e}")
@@ -57,7 +57,7 @@ def ingest_docs():
     # Index
     vectorstore = get_vectorstore()
     vectorstore.add_documents(splits)
-    
+
     return {"status": "success", "count": len(splits), "files": len(files)}
 
 

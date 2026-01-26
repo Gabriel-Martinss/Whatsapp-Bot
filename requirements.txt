@@ -14,3 +14,4 @@ langgraph-checkpoint-postgres
 psycopg-pool
 langchain-postgres
 psycopg[binary]
+ruff

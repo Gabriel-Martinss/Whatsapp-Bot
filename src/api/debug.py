@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 from src.services.rag import ingest_docs, query_rag
 
 router = APIRouter(prefix="/api/debug", tags=["debug"])

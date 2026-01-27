@@ -1,7 +1,8 @@
 import psycopg
-
 from src.core.config import settings
+from src.core.logging import get_logger
 
+logger = get_logger(__name__)
 
 def get_db_connection():
     return psycopg.connect(conninfo=settings.POSTGRES_DSN, autocommit=True)
@@ -28,7 +29,7 @@ def ensure_session(chat_id: str, contact_name: str = None):
                 result = cur.fetchone()
                 return result[0] if result else None
     except Exception as e:
-        print(f"Error ensuring session for {chat_id}: {e}")
+        logger.error(f"Error ensuring session for {chat_id}: {e}")
         return None
 
 
@@ -39,7 +40,7 @@ def log_message(chat_id: str, role: str, content: str, model: str = None):
     try:
         session_id = ensure_session(chat_id)
         if not session_id:
-            print(f"Skipping log: No session found for {chat_id}")
+            logger.warning(f"Skipping log: No session found for {chat_id}")
             return
 
         with get_db_connection() as conn:
@@ -52,4 +53,4 @@ def log_message(chat_id: str, role: str, content: str, model: str = None):
                     (session_id, role, content, model),
                 )
     except Exception as e:
-        print(f"Error logging message: {e}")
+        logger.error(f"Error logging message: {e}")

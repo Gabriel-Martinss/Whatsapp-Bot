@@ -6,8 +6,11 @@ from langchain_core.messages import HumanMessage
 
 from src.agents.chat import chat_agent
 from src.core.config import settings
+from src.core.logging import get_logger
 from src.services.history import log_message
 from src.services.waha import Waha
+
+logger = get_logger(__name__)
 
 router = APIRouter()
 
@@ -22,6 +25,7 @@ def process_message(chat_id: str, message_text: str):
     try:
         # Logging User Message
         log_message(chat_id, "user", message_text)
+        logger.info(f"Processing message for chat_id: {chat_id}")
 
         # Use LangGraph with Memory
         # We pass the new message as a HumanMessage
@@ -34,7 +38,15 @@ def process_message(chat_id: str, message_text: str):
 
         # Result['messages'] contains the full history (or just the new ones depending on implementation)
         # We want the LAST message which is the AI response
-        last_message = result["messages"][-1]
+        messages = result.get("messages", [])
+        if not messages:
+            logger.error(f"Agent returned no messages for chat_id: {chat_id}")
+            waha.send_message(
+                chat_id, "Sorry, I had trouble thinking of a response."
+            )
+            return
+
+        last_message = messages[-1]
         response_text = last_message.content
 
         # Logging AI Response
@@ -43,7 +55,7 @@ def process_message(chat_id: str, message_text: str):
         waha.send_message(chat_id, response_text)
 
     except Exception as e:
-        print(f"Error processing message: {e}")
+        logger.error(f"Error processing message: {e}", exc_info=True)
         waha.send_message(
             chat_id, "Sorry, I encountered an error processing your request."
         )

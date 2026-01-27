@@ -1,7 +1,8 @@
 import requests
-
 from src.core.config import settings
+from src.core.logging import get_logger
 
+logger = get_logger(__name__)
 
 class Waha:
     def __init__(self):
@@ -26,7 +27,7 @@ class Waha:
         try:
             requests.post(url, json=payload, headers=self._get_headers())
         except Exception as e:
-            print(f"Error sending message: {e}")
+            logger.error(f"Error sending message: {e}")
 
     def start_typing(self, chat_id: str, session: str = "default"):
         url = f"{self.api_url}/api/startTyping"
@@ -34,7 +35,7 @@ class Waha:
         try:
             requests.post(url, json=payload, headers=self._get_headers())
         except Exception as e:
-            print(f"Error start typing: {e}")
+            logger.error(f"Error start typing: {e}")
 
     def stop_typing(self, chat_id: str, session: str = "default"):
         url = f"{self.api_url}/api/stopTyping"
@@ -42,7 +43,7 @@ class Waha:
         try:
             requests.post(url, json=payload, headers=self._get_headers())
         except Exception as e:
-            print(f"Error stop typing: {e}")
+            logger.error(f"Error stop typing: {e}")
 
     def start_session(self, webhook_url: str, session: str = "default"):
         url = f"{self.api_url}/api/sessions"
@@ -68,19 +69,19 @@ class Waha:
                 data = get_response.json()
                 current_webhooks = (data.get("config") or {}).get("webhooks", [])
                 if current_webhooks and current_webhooks[0].get("url") == webhook_url:
-                    print(f"WAHA Session {session} already configured.")
+                    logger.info(f"WAHA Session {session} already configured.")
                     return
 
-                print(f"Updating WAHA session {session} config...")
+                logger.info(f"Updating WAHA session {session} config...")
                 requests.put(session_url, json=payload, headers=self._get_headers())
                 return
 
-        except requests.exceptions.RequestException as e:
-            print(f"Error checking session: {e}")
+        except Exception as e:
+            logger.error(f"Error checking session: {e}")
 
         # If we reach here, create new
-        print(f"Creating WAHA session {session}...")
+        logger.info(f"Creating WAHA session {session}...")
         try:
             requests.post(url, json=payload, headers=self._get_headers())
         except Exception as e:
-            print(f"Error creating session: {e}")
+            logger.error(f"Error creating session: {e}")
